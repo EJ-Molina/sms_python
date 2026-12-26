@@ -1,0 +1,66 @@
+{% extends "layouts/student.html" %}
+
+{% block title %}My Documents{% endblock %}
+{% block page_title %}My Documents{% endblock %}
+
+{% block main_content %}
+<div class="space-y-6">
+  <section class="card p-5 sm:p-6">
+    <h2 class="text-base font-semibold text-psu-navy">Upload a Student Document</h2>
+    <p class="mt-1 text-sm text-psu-muted">PDF, JPG, JPEG, and PNG files up to 10 MB are accepted.</p>
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('student.documents') }}" class="mt-4 flex flex-wrap items-end gap-3">
+      <div class="min-w-0 flex-1">
+        <label for="document" class="form-label">Choose file</label>
+        <input id="document" name="document" type="file" accept=".pdf,.jpg,.jpeg,.png" required class="form-input" />
+      </div>
+      <button type="submit" class="btn-primary">Upload Document</button>
+    </form>
+  </section>
+
+  {% if documents %}
+    <section class="table-card">
+      <div class="card-header">
+        <div>
+          <h2 class="text-base font-semibold text-psu-navy">Uploaded Documents</h2>
+          <p class="text-xs text-psu-muted">Only you and authorized administrators can access these files.</p>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Size</th>
+              <th>Uploaded</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for document in documents %}
+              <tr>
+                <td class="font-medium text-psu-navy">{{ document.filename }}</td>
+                <td>{{ "%.1f"|format(document.length / 1024) }} KB</td>
+                <td class="text-xs text-psu-muted">{{ document.uploadDate.strftime("%b %d, %Y") if document.uploadDate else "-" }}</td>
+                <td class="whitespace-nowrap text-right">
+                  <div class="inline-flex items-center gap-2">
+                    <a href="{{ url_for('student.view_document', document_id=document._id) }}" class="btn-secondary btn-sm">View</a>
+                    <a href="{{ url_for('student.download_document', document_id=document._id) }}" class="btn-secondary btn-sm">Download</a>
+                    <form method="post" action="{{ url_for('student.delete_document', document_id=document._id) }}" onsubmit="return confirm('Delete this document?');">
+                      <button type="submit" class="btn-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% else %}
+    <div class="empty-state">
+      <h2 class="text-base font-semibold text-psu-navy">No Documents Uploaded</h2>
+      <p class="mt-1 text-sm text-psu-muted">Your uploaded student documents will appear here.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -40,6 +40,10 @@ def create_app(config_class=Config):
     def not_found_error(_error):
         return render_template("errors/404.html"), 404
 
+    @app.errorhandler(413)
+    def request_too_large_error(_error):
+        return render_template("errors/413.html"), 413
+
     # Ensure database indexes exist on startup when MongoDB is reachable
     with app.app_context():
         try:

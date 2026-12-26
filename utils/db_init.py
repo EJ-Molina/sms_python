@@ -38,6 +38,12 @@ def init_db_indexes(db=None):
     database.grades.create_index([("enrollment_id", ASCENDING)], unique=True, name="uq_grades_enrollment_id")
     database.grades.create_index([("student_id", ASCENDING)], name="idx_grades_student_id")
 
+    # GridFS student document listings
+    database["fs.files"].create_index(
+        [("metadata.student_id", ASCENDING), ("uploadDate", -1)],
+        name="idx_fs_files_student_upload_date",
+    )
+
 
 def generate_student_id(db=None, year=None):
     """Generate an auto-incremented school ID in <YY>-UR-<NNNN> format (e.g., 26-UR-0001)."""

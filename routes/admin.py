@@ -2,12 +2,19 @@ import math
 import re
 import secrets
 from bson import ObjectId
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
+from gridfs import GridFS
 from pymongo.errors import DuplicateKeyError
 from werkzeug.security import generate_password_hash
 from decorators import admin_required
 from extensions import mongo
+from utils.student_documents import (
+    build_document_response,
+    delete_student_documents,
+    find_student_document,
+    load_student_document,
+)
 from utils.db_init import (
     build_enrollment_doc,
     build_grade_doc,
@@ -268,6 +275,9 @@ def student_detail(student_oid):
         return redirect(url_for("admin.students"))
 
     account = mongo.db.users.find_one({"_id": student["user_id"]})
+    documents = list(
+        mongo.db["fs.files"].find({"metadata.student_id": student["_id"]}).sort("uploadDate", -1)
+    )
     enrollment_docs = list(
         mongo.db.enrollments.find({"student_id": student["_id"]}).sort("updated_at", -1)
     )
@@ -298,7 +308,52 @@ def student_detail(student_oid):
         student=student,
         account=account,
         enrollments=enrollments_view,
+        documents=documents,
     )
+
+
+@admin_bp.route("/students/<student_oid>/documents/<document_id>/download")
+@login_required
+@admin_required
+def download_student_document(student_oid, document_id):
+    """Allow admins to download a document belonging to the selected student."""
+    student_id = _to_object_id(student_oid)
+    document = load_student_document(mongo.db, document_id, student_id)
+    if not student_id or not document:
+        abort(404)
+
+    return build_document_response(document, as_attachment=True)
+
+
+@admin_bp.route("/students/<student_oid>/documents/<document_id>/view")
+@login_required
+@admin_required
+def view_student_document(student_oid, document_id):
+    """Allow admins to preview a document belonging to the selected student."""
+    student_id = _to_object_id(student_oid)
+    document = load_student_document(mongo.db, document_id, student_id)
+    if not student_id or not document:
+        abort(404)
+
+    return build_document_response(document, as_attachment=False)
+
+
+@admin_bp.route(
+    "/students/<student_oid>/documents/<document_id>/delete",
+    methods=["POST"],
+)
+@login_required
+@admin_required
+def delete_student_document(student_oid, document_id):
+    """Allow admins to delete documents belonging to the selected student."""
+    student_id = _to_object_id(student_oid)
+    document = find_student_document(mongo.db, document_id, student_id)
+    if not student_id or not document:
+        abort(404)
+
+    GridFS(mongo.db).delete(ObjectId(document_id))
+    flash("Student document deleted.", "success")
+    return redirect(url_for("admin.student_detail", student_oid=student_oid))
 
 
 @admin_bp.route("/students/<student_oid>/edit", methods=["GET", "POST"])
@@ -369,6 +424,7 @@ def delete_student(student_oid):
         flash("Student record not found.", "danger")
         return redirect(url_for("admin.students"))
 
+    delete_student_documents(mongo.db, student["_id"])
     mongo.db.grades.delete_many({"student_id": student["_id"]})
     mongo.db.enrollments.delete_many({"student_id": student["_id"]})
     mongo.db.students.delete_one({"_id": student["_id"]})

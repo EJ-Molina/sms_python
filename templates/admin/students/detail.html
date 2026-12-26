@@ -137,5 +137,51 @@
       </div>
     {% endif %}
   </div>
+
+  <div class="table-card">
+    <div class="card-header">
+      <div>
+        <h3 class="text-base font-semibold text-psu-navy">Student Documents</h3>
+        <p class="text-xs text-psu-muted">Review or remove documents uploaded by this student.</p>
+      </div>
+    </div>
+
+    {% if documents %}
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Size</th>
+              <th>Uploaded</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for document in documents %}
+              <tr>
+                <td class="font-medium text-psu-navy">{{ document.filename }}</td>
+                <td>{{ "%.1f"|format(document.length / 1024) }} KB</td>
+                <td class="text-xs text-psu-muted">{{ document.uploadDate.strftime("%b %d, %Y") if document.uploadDate else "-" }}</td>
+                <td class="whitespace-nowrap text-right">
+                  <div class="inline-flex items-center gap-2">
+                    <a href="{{ url_for('admin.view_student_document', student_oid=student._id, document_id=document._id) }}" class="btn-secondary btn-sm">View</a>
+                    <a href="{{ url_for('admin.download_student_document', student_oid=student._id, document_id=document._id) }}" class="btn-secondary btn-sm">Download</a>
+                    <form method="post" action="{{ url_for('admin.delete_student_document', student_oid=student._id, document_id=document._id) }}" onsubmit="return confirm('Delete this student document?');">
+                      <button type="submit" class="btn-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-8 text-center">
+        <p class="text-sm text-psu-muted">This student has not uploaded any documents.</p>
+      </div>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}
