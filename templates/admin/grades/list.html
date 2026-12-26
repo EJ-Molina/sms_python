@@ -1,0 +1,102 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}Grades{% endblock %}
+{% block page_title %}Grade Management{% endblock %}
+
+{% block main_content %}
+<div class="space-y-6">
+  <div class="card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+    <form method="get" action="{{ url_for('admin.grades') }}" class="flex flex-1 flex-wrap items-center gap-3">
+      <label for="q" class="sr-only">Search student or subject</label>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        value="{{ search_query }}"
+        class="form-input w-full sm:max-w-xs"
+        placeholder="Search student ID, name, or subject..."
+      />
+
+      <label for="state" class="sr-only">Filter graded status</label>
+      <select id="state" name="state" class="form-select w-full sm:w-auto sm:min-w-36">
+        <option value="all" {% if filter_state == "all" %}selected{% endif %}>All Approved</option>
+        <option value="ungraded" {% if filter_state == "ungraded" %}selected{% endif %}>Ungraded Only</option>
+        <option value="graded" {% if filter_state == "graded" %}selected{% endif %}>Graded Only</option>
+      </select>
+
+      <button type="submit" class="btn-primary btn-sm">Filter</button>
+      {% if search_query or filter_state != "all" %}
+        <a href="{{ url_for('admin.grades') }}" class="btn-secondary btn-sm">Reset</a>
+      {% endif %}
+    </form>
+    <span class="badge-info">Scale: 1.00–5.00</span>
+  </div>
+
+  {% if rows %}
+    <div class="table-card">
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Student Name</th>
+              <th>Subject</th>
+              <th>Grade</th>
+              <th>Remarks</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td class="whitespace-nowrap font-semibold text-psu-navy">{{ row.student_id }}</td>
+                <td>
+                  {% if row.student_oid %}
+                    <a href="{{ url_for('admin.student_detail', student_oid=row.student_oid) }}" class="font-medium text-psu-blue hover:underline">
+                      {{ row.student_name }}
+                    </a>
+                  {% else %}
+                    {{ row.student_name }}
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="font-medium text-psu-navy">{{ row.subject_code }}</span>
+                  <span class="text-xs text-psu-muted">&mdash; {{ row.subject_name }}</span>
+                </td>
+                <td class="font-semibold text-psu-navy">
+                  {{ row.grade if row.grade is not none else "-" }}
+                </td>
+                <td>
+                  {% if row.remarks %}
+                    {% set r_lower = row.remarks|lower %}
+                    {% if r_lower == "passed" %}
+                      <span class="badge-success">{{ row.remarks }}</span>
+                    {% elif r_lower == "failed" %}
+                      <span class="badge-danger">{{ row.remarks }}</span>
+                    {% else %}
+                      <span class="badge-neutral">{{ row.remarks }}</span>
+                    {% endif %}
+                  {% else %}
+                    <span class="text-xs text-psu-muted">Not graded</span>
+                  {% endif %}
+                </td>
+                <td class="whitespace-nowrap text-right">
+                  <a href="{{ url_for('admin.manage_grade', enrollment_id=row.enrollment_id) }}" class="btn-primary btn-sm">
+                    {{ "Edit Grade" if row.grade is not none else "Assign Grade" }}
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2 class="text-base font-semibold text-psu-navy">No Approved Enrollments to Grade</h2>
+      <p class="mt-1 text-sm text-psu-muted">Approve student enrollment requests before assigning academic grades.</p>
+      <a href="{{ url_for('admin.enrollments') }}" class="btn-primary btn-sm mt-4">Go to Enrollments</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

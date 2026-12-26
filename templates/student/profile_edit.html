@@ -1,0 +1,68 @@
+{% extends "layouts/student.html" %}
+
+{% block title %}Edit Contact Information{% endblock %}
+{% block page_title %}Edit Contact Information{% endblock %}
+
+{% block main_content %}
+<div class="mx-auto max-w-2xl space-y-6">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="text-base font-semibold text-psu-navy">Update Permitted Personal Information</h2>
+        <p class="mt-0.5 text-xs text-psu-muted">
+          Official academic fields ({{ student.student_id }}, {{ student.course }}, {{ student.year_level }}) cannot be changed here.
+        </p>
+      </div>
+    </div>
+
+    <form method="post" action="{{ url_for('student.edit_profile') }}" class="space-y-5 p-6" novalidate>
+      <div class="grid gap-4 rounded-md border border-psu-border bg-psu-bg p-4 text-sm sm:grid-cols-2">
+        <div>
+          <span class="block text-xs font-medium text-psu-muted">Student ID</span>
+          <span class="font-semibold text-psu-navy">{{ student.student_id }}</span>
+        </div>
+        <div>
+          <span class="block text-xs font-medium text-psu-muted">Program &amp; Year</span>
+          <span class="font-medium text-psu-navy">{{ student.course }} &middot; {{ student.year_level }}</span>
+        </div>
+      </div>
+
+      <div>
+        <label for="contact_number" class="form-label">Contact Number</label>
+        <input
+          id="contact_number"
+          name="contact_number"
+          type="tel"
+          value="{{ form_data.contact_number }}"
+          required
+          {% if errors.get("contact_number") %}aria-invalid="true" aria-describedby="contact_number-error"{% endif %}
+          class="form-input {% if errors.get('contact_number') %}border-rose-500{% endif %}"
+        />
+        {% if errors.get("contact_number") %}
+          <p id="contact_number-error" class="form-error">{{ errors["contact_number"] }}</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label for="address" class="form-label">Home Address</label>
+        <textarea
+          id="address"
+          name="address"
+          rows="3"
+          required
+          {% if errors.get("address") %}aria-invalid="true" aria-describedby="address-error"{% endif %}
+          class="form-input {% if errors.get('address') %}border-rose-500{% endif %}"
+        >{{ form_data.address }}</textarea>
+        {% if errors.get("address") %}
+          <p id="address-error" class="form-error">{{ errors["address"] }}</p>
+        {% endif %}
+      </div>
+
+      <div class="flex items-center justify-end gap-3 border-t border-psu-border pt-4">
+        <a href="{{ url_for('student.profile') }}" class="btn-secondary">Cancel</a>
+        <button type="submit" class="btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

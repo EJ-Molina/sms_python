@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="flex min-h-screen flex-col justify-center bg-psu-bg px-4 py-12 sm:px-6 lg:px-8">
+  <div class="mx-auto w-full max-w-md">
+    <div class="mb-6 text-center">
+      <a href="{{ url_for('main.home') }}" class="inline-flex flex-col items-center gap-2.5 text-psu-navy">
+        <img
+          src="{{ url_for('static', filename='images/psu-logo.png') }}"
+          alt="Pangasinan State University Seal"
+          class="h-14 w-14 object-contain"
+        />
+        <div>
+          <span class="block text-base font-bold tracking-tight text-psu-navy">Pangasinan State University</span>
+          <span class="mt-0.5 inline-flex items-center gap-1.5 text-xs font-medium text-psu-muted">
+            <span class="h-1.5 w-1.5 rounded-full bg-psu-yellow ring-1 ring-psu-navy/20" aria-hidden="true"></span>
+            Student Information Management System
+          </span>
+        </div>
+      </a>
+    </div>
+
+    <div class="card p-6 sm:p-8">
+      {% include "components/flash_messages.html" %}
+      {% block auth_content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

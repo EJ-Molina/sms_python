@@ -1,0 +1,90 @@
+{% extends "layouts/student.html" %}
+
+{% block title %}My Enrollments{% endblock %}
+{% block page_title %}My Enrollments{% endblock %}
+
+{% block main_content %}
+<div class="space-y-6">
+  <div class="card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+    <div class="flex flex-wrap items-center gap-2">
+      {% for status in status_filters %}
+        <a
+          href="{{ url_for('student.enrollments', status=status) }}"
+          class="{{ 'btn-primary btn-sm' if selected_status == status else 'btn-secondary btn-sm' }}"
+        >
+          {{ status }}
+        </a>
+      {% endfor %}
+    </div>
+    <a href="{{ url_for('student.subjects') }}" class="btn-secondary btn-sm">Browse Available Subjects</a>
+  </div>
+
+  {% if not student %}
+    <div class="empty-state">
+      <h2 class="text-base font-semibold text-psu-navy">Student Profile Not Submitted</h2>
+      <p class="mt-1 text-sm text-psu-muted">Complete your student profile to view and manage subject enrollments.</p>
+      <a href="{{ url_for('student.setup_profile') }}" class="btn-primary btn-sm mt-4">Complete Profile</a>
+    </div>
+  {% elif records %}
+    <div class="table-card">
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Subject</th>
+              <th>Units</th>
+              <th>Status</th>
+              <th>Date Requested</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in records %}
+              <tr>
+                <td class="whitespace-nowrap font-semibold text-psu-navy">{{ row.subject_code }}</td>
+                <td class="font-medium text-psu-navy">{{ row.subject_name }}</td>
+                <td>{{ row.units }}</td>
+                <td>
+                  {% if row.enrollment_status == "Approved" %}
+                    <span class="badge-success">Approved</span>
+                  {% elif row.enrollment_status == "Rejected" %}
+                    <span class="badge-danger">Rejected</span>
+                  {% else %}
+                    <span class="badge-warning">Pending</span>
+                  {% endif %}
+                </td>
+                <td class="text-xs text-psu-muted">
+                  {{ row.enrollment_date.strftime("%b %d, %Y") if row.enrollment_date else "-" }}
+                </td>
+                <td class="whitespace-nowrap text-right">
+                  {% if row.enrollment_status == "Rejected" and row.is_available %}
+                    <form method="post" action="{{ url_for('student.request_enrollment', subject_id=row.subject_id) }}" class="inline">
+                      <input type="hidden" name="next" value="enrollments" />
+                      <button type="submit" class="btn-secondary btn-sm">Re-submit Request</button>
+                    </form>
+                  {% else %}
+                    <span class="text-xs text-psu-muted">-</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2 class="text-base font-semibold text-psu-navy">No Enrollment Records</h2>
+      <p class="mt-1 text-sm text-psu-muted">
+        {% if selected_status != "All" %}
+          No {{ selected_status.lower() }} enrollment requests found.
+        {% else %}
+          You have not requested any subjects yet.
+        {% endif %}
+      </p>
+      <a href="{{ url_for('student.subjects') }}" class="btn-primary btn-sm mt-4">Request a Subject</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "layouts/student.html" %}
+
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block main_content %}
+<div class="space-y-6">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="text-base font-semibold text-psu-navy">Official Student Record</h2>
+        <p class="text-xs text-psu-muted">
+          Official academic details are managed by the university administrator.
+        </p>
+      </div>
+      <a href="{{ url_for('student.edit_profile') }}" class="btn-primary btn-sm">
+        Edit Contact Information
+      </a>
+    </div>
+
+    <div class="grid gap-6 p-6 sm:grid-cols-2">
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Student ID</p>
+        <p class="mt-1 text-sm font-semibold text-psu-navy">{{ student.student_id }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Enrollment Status</p>
+        <p class="mt-1">
+          {% if student.enrollment_status == "Active" %}
+            <span class="badge-success">{{ student.enrollment_status }}</span>
+          {% else %}
+            <span class="badge-neutral">{{ student.enrollment_status }}</span>
+          {% endif %}
+        </p>
+      </div>
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Full Name</p>
+        <p class="mt-1 text-sm font-medium text-psu-navy">
+          {{ student.first_name }}{% if student.middle_name %} {{ student.middle_name }}{% endif %} {{ student.last_name }}
+        </p>
+      </div>
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Email Address</p>
+        <p class="mt-1 text-sm text-slate-700">{{ user.email }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Course / Program</p>
+        <p class="mt-1 text-sm font-medium text-psu-navy">{{ student.course }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Year Level</p>
+        <p class="mt-1 text-sm text-slate-700">{{ student.year_level }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="text-base font-semibold text-psu-navy">Permitted Personal Information</h2>
+        <p class="text-xs text-psu-muted">You may update your contact number and residential address anytime.</p>
+      </div>
+    </div>
+
+    <div class="grid gap-6 p-6 sm:grid-cols-2">
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Contact Number</p>
+        <p class="mt-1 text-sm text-psu-navy">{{ student.contact_number or "Not set" }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Home Address</p>
+        <p class="mt-1 text-sm text-psu-navy">{{ student.address or "Not set" }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

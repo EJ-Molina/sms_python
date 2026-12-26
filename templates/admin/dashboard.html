@@ -1,0 +1,122 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block main_content %}
+<div class="space-y-6">
+  <section class="card p-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <span class="badge-info">Administrator Portal</span>
+        <h2 class="mt-2 text-xl font-bold text-psu-navy">System Overview</h2>
+        <p class="mt-1 text-sm text-psu-muted">
+          Monitor registered students, available subject offerings, enrollment requests, and grade records.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="{{ url_for('admin.add_student') }}" class="btn-primary btn-sm">Add Student</a>
+        <a href="{{ url_for('admin.add_subject') }}" class="btn-secondary btn-sm">Add Subject</a>
+        <a href="{{ url_for('admin.reports') }}" class="btn-secondary btn-sm">Reports</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="card p-5">
+      <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Registered Students</p>
+      <p class="mt-2 text-2xl font-bold text-psu-navy">{{ stats.total_students }}</p>
+      <p class="mt-1 text-xs text-psu-muted">{{ stats.total_student_accounts }} user accounts</p>
+    </div>
+
+    <div class="card p-5">
+      <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Available Subjects</p>
+      <p class="mt-2 text-2xl font-bold text-psu-navy">{{ stats.available_subjects }}</p>
+      <p class="mt-1 text-xs text-psu-muted">{{ stats.total_subjects }} total subjects</p>
+    </div>
+
+    <div class="card p-5">
+      <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Total Enrollments</p>
+      <p class="mt-2 text-2xl font-bold text-psu-navy">{{ stats.total_enrollments }}</p>
+      <p class="mt-1 text-xs text-psu-muted">
+        {{ stats.approved_enrollments }} approved &middot; {{ stats.rejected_enrollments }} rejected
+      </p>
+    </div>
+
+    <div class="card p-5">
+      <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Pending Requests</p>
+      <p class="mt-2 text-2xl font-bold text-psu-navy">{{ stats.pending_enrollments }}</p>
+      <p class="mt-1 text-xs text-psu-muted">{{ stats.total_grades }} grades posted</p>
+    </div>
+  </section>
+
+  <section class="table-card">
+    <div class="card-header">
+      <div>
+        <h3 class="text-base font-semibold text-psu-navy">Pending Enrollment Requests</h3>
+        <p class="text-xs text-psu-muted">Review and process student enrollment submissions.</p>
+      </div>
+      <a href="{{ url_for('admin.enrollments', status='Pending') }}" class="text-sm font-medium text-psu-blue hover:underline">
+        Manage all enrollments
+      </a>
+    </div>
+
+    {% if recent_pending %}
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Student</th>
+              <th>Subject</th>
+              <th>Requested</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in recent_pending %}
+              <tr>
+                <td class="whitespace-nowrap font-semibold text-psu-navy">{{ row.student_id }}</td>
+                <td>
+                  {% if row.student_oid %}
+                    <a href="{{ url_for('admin.student_detail', student_oid=row.student_oid) }}" class="font-medium text-psu-blue hover:underline">
+                      {{ row.student_name }}
+                    </a>
+                  {% else %}
+                    {{ row.student_name }}
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="font-medium text-psu-navy">{{ row.subject_code }}</span>
+                  <span class="text-xs text-psu-muted">&mdash; {{ row.subject_name }}</span>
+                </td>
+                <td class="text-xs text-psu-muted">
+                  {{ row.enrollment_date.strftime("%b %d, %Y") if row.enrollment_date else "-" }}
+                </td>
+                <td class="whitespace-nowrap text-right">
+                  <div class="inline-flex gap-2">
+                    <form method="post" action="{{ url_for('admin.update_enrollment_status', enrollment_id=row.id) }}">
+                      <input type="hidden" name="enrollment_status" value="Approved" />
+                      <input type="hidden" name="next" value="dashboard" />
+                      <button type="submit" class="btn-primary btn-sm">Approve</button>
+                    </form>
+                    <form method="post" action="{{ url_for('admin.update_enrollment_status', enrollment_id=row.id) }}">
+                      <input type="hidden" name="enrollment_status" value="Rejected" />
+                      <input type="hidden" name="next" value="dashboard" />
+                      <button type="submit" class="btn-secondary btn-sm">Reject</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-8 text-center">
+        <p class="text-sm text-psu-muted">No pending enrollment requests right now.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

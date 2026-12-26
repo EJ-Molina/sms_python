@@ -1,0 +1,98 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}Student Accounts{% endblock %}
+{% block page_title %}Student Accounts{% endblock %}
+
+{% block main_content %}
+<div class="space-y-6">
+  <div class="card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+    <form method="get" action="{{ url_for('admin.accounts') }}" class="flex flex-wrap items-center gap-3">
+      <label for="q" class="sr-only">Search accounts by email</label>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        value="{{ search_query }}"
+        class="form-input max-w-xs"
+        placeholder="Search by email..."
+      />
+      <button type="submit" class="btn-primary btn-sm">Search</button>
+      {% if search_query %}
+        <a href="{{ url_for('admin.accounts') }}" class="btn-secondary btn-sm">Clear</a>
+      {% endif %}
+    </form>
+    <p class="text-xs text-psu-muted">Passwords are stored securely as hashes and can never be viewed.</p>
+  </div>
+
+  {% if accounts %}
+    <div class="table-card">
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Student Record</th>
+              <th>Account State</th>
+              <th>Created</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for acc in accounts %}
+              <tr>
+                <td class="font-medium text-psu-navy">{{ acc.email }}</td>
+                <td>
+                  {% if acc.student_oid %}
+                    <a href="{{ url_for('admin.student_detail', student_oid=acc.student_oid) }}" class="font-medium text-psu-blue hover:underline">
+                      {{ acc.student_id }} &mdash; {{ acc.student_name }}
+                    </a>
+                  {% else %}
+                    <span class="text-xs text-psu-muted">{{ acc.student_name }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="flex flex-wrap gap-1.5">
+                    {% if acc.is_active %}
+                      <span class="badge-success">Active</span>
+                    {% else %}
+                      <span class="badge-danger">Deactivated</span>
+                    {% endif %}
+                    {% if acc.must_reset_password %}
+                      <span class="badge-warning">Reset Pending</span>
+                    {% endif %}
+                  </div>
+                </td>
+                <td class="text-xs text-psu-muted">
+                  {{ acc.created_at.strftime("%b %d, %Y") if acc.created_at else "-" }}
+                </td>
+                <td class="whitespace-nowrap text-right">
+                  <div class="inline-flex items-center gap-2">
+                    <form method="post" action="{{ url_for('admin.toggle_account_active', user_id=acc.user_id) }}" class="inline">
+                      <button type="submit" class="btn-secondary btn-sm">
+                        {{ "Deactivate" if acc.is_active else "Activate" }}
+                      </button>
+                    </form>
+                    <form
+                      method="post"
+                      action="{{ url_for('admin.reset_account_password', user_id=acc.user_id) }}"
+                      onsubmit="return confirm('Generate a new temporary password for {{ acc.email }}?');"
+                      class="inline"
+                    >
+                      <button type="submit" class="btn-primary btn-sm">Reset Password</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2 class="text-base font-semibold text-psu-navy">No Student Accounts Found</h2>
+      <p class="mt-1 text-sm text-psu-muted">Registered student accounts will appear here.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

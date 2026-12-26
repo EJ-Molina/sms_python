@@ -1,0 +1,41 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}Reports{% endblock %}
+{% block page_title %}Printable Reports{% endblock %}
+
+{% block main_content %}
+<div class="grid gap-4 sm:grid-cols-3">
+  <div class="card flex flex-col justify-between p-6">
+    <div>
+      <span class="badge-info">Directory</span>
+      <h2 class="mt-3 text-base font-semibold text-psu-navy">Student Roster Report</h2>
+      <p class="mt-1.5 text-sm text-psu-muted">
+        Printable list of student records filterable by course, year level, and status.
+      </p>
+    </div>
+    <a href="{{ url_for('admin.report_students') }}" class="btn-primary btn-sm mt-5 w-full">Open Student Report</a>
+  </div>
+
+  <div class="card flex flex-col justify-between p-6">
+    <div>
+      <span class="badge-info">Registrations</span>
+      <h2 class="mt-3 text-base font-semibold text-psu-navy">Enrollment Report</h2>
+      <p class="mt-1.5 text-sm text-psu-muted">
+        Printable summary of enrollment counts and records filterable by status and subject.
+      </p>
+    </div>
+    <a href="{{ url_for('admin.report_enrollments') }}" class="btn-primary btn-sm mt-5 w-full">Open Enrollment Report</a>
+  </div>
+
+  <div class="card flex flex-col justify-between p-6">
+    <div>
+      <span class="badge-info">Academics</span>
+      <h2 class="mt-3 text-base font-semibold text-psu-navy">Academic Grade Report</h2>
+      <p class="mt-1.5 text-sm text-psu-muted">
+        Printable official grade sheet filterable by individual student or subject.
+      </p>
+    </div>
+    <a href="{{ url_for('admin.report_grades') }}" class="btn-primary btn-sm mt-5 w-full">Open Grade Report</a>
+  </div>
+</div>
+{% endblock %}

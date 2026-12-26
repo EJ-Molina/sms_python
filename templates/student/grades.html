@@ -1,0 +1,75 @@
+{% extends "layouts/student.html" %}
+
+{% block title %}My Grades{% endblock %}
+{% block page_title %}My Grades{% endblock %}
+
+{% block main_content %}
+<div class="space-y-6">
+  {% if not student %}
+    <div class="empty-state">
+      <h2 class="text-base font-semibold text-psu-navy">Student Profile Not Submitted</h2>
+      <p class="mt-1 text-sm text-psu-muted">Complete your student profile before viewing academic grades.</p>
+      <a href="{{ url_for('student.setup_profile') }}" class="btn-primary btn-sm mt-4">Complete Profile</a>
+    </div>
+  {% elif grade_records %}
+    <div class="table-card">
+      <div class="card-header">
+        <div>
+          <h2 class="text-base font-semibold text-psu-navy">Official Grade Report</h2>
+          <p class="text-xs text-psu-muted">
+            {{ student.student_id }} &middot; {{ student.first_name }} {{ student.last_name }} ({{ student.course }} &middot; {{ student.year_level }})
+          </p>
+        </div>
+        <span class="badge-info">Scale: 1.00–5.00</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Subject</th>
+              <th>Units</th>
+              <th>Grade</th>
+              <th>Remarks</th>
+              <th>Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in grade_records %}
+              <tr>
+                <td class="whitespace-nowrap font-semibold text-psu-navy">{{ row.subject_code }}</td>
+                <td class="font-medium text-psu-navy">{{ row.subject_name }}</td>
+                <td>{{ row.units }}</td>
+                <td class="font-semibold text-psu-navy">{{ row.grade }}</td>
+                <td>
+                  {% set remark_lower = (row.remarks or "")|lower %}
+                  {% if remark_lower == "passed" %}
+                    <span class="badge-success">{{ row.remarks }}</span>
+                  {% elif remark_lower == "failed" %}
+                    <span class="badge-danger">{{ row.remarks }}</span>
+                  {% elif row.remarks %}
+                    <span class="badge-neutral">{{ row.remarks }}</span>
+                  {% else %}
+                    <span class="text-xs text-psu-muted">-</span>
+                  {% endif %}
+                </td>
+                <td class="text-xs text-psu-muted">
+                  {{ row.updated_at.strftime("%b %d, %Y") if row.updated_at else "-" }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2 class="text-base font-semibold text-psu-navy">No Grades Recorded Yet</h2>
+      <p class="mt-1 text-sm text-psu-muted">
+        Grades appear here once your enrollment is approved and your administrator posts your grade.
+      </p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}Student Roster Report{% endblock %}
+{% block page_title %}Student Roster Report{% endblock %}
+
+{% block main_content %}
+<div class="space-y-6">
+  <div class="no-print card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+    <form method="get" action="{{ url_for('admin.report_students') }}" class="flex flex-wrap items-center gap-3">
+      <select name="course" class="form-select w-full sm:w-auto sm:min-w-36" aria-label="Filter by course">
+        <option value="">All Courses</option>
+        {% for course in courses %}
+          <option value="{{ course }}" {% if selected_course == course %}selected{% endif %}>{{ course }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="year_level" class="form-select w-full sm:w-auto sm:min-w-36" aria-label="Filter by year level">
+        <option value="">All Years</option>
+        {% for level in year_levels %}
+          <option value="{{ level }}" {% if selected_year == level %}selected{% endif %}>{{ level }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="enrollment_status" class="form-select w-full sm:w-auto sm:min-w-36" aria-label="Filter by status">
+        <option value="">All Statuses</option>
+        {% for st in status_options %}
+          <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit" class="btn-primary btn-sm">Apply</button>
+    </form>
+
+    <div class="flex gap-2">
+      <a href="{{ url_for('admin.reports') }}" class="btn-secondary btn-sm">Back</a>
+      <button type="button" onclick="window.print()" class="btn-primary btn-sm">Print Report</button>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="card-header">
+      <div class="flex items-center gap-3">
+        <img src="{{ url_for('static', filename='images/psu-logo.png') }}" alt="PSU Seal" class="h-10 w-10 object-contain" />
+        <div>
+          <h2 class="text-base font-bold text-psu-navy">Pangasinan State University &mdash; Student Roster</h2>
+          <p class="text-xs text-psu-muted">
+            Generated {{ generated_at.strftime("%b %d, %Y %H:%M UTC") }} &middot; Total Students: {{ students|length }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    {% if students %}
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Full Name</th>
+              <th>Course</th>
+              <th>Year Level</th>
+              <th>Contact</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in students %}
+              <tr>
+                <td class="whitespace-nowrap font-semibold text-psu-navy">{{ s.student_id }}</td>
+                <td>{{ s.last_name }}, {{ s.first_name }}{% if s.middle_name %} {{ s.middle_name }}{% endif %}</td>
+                <td>{{ s.course }}</td>
+                <td>{{ s.year_level }}</td>
+                <td>{{ s.contact_number or "-" }}</td>
+                <td>{{ s.enrollment_status }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-8 text-center text-sm text-psu-muted">No student records match the selected filters.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

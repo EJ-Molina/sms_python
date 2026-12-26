@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found{% endblock %}
+
+{% block body %}
+<div class="flex min-h-screen items-center justify-center bg-psu-bg px-4">
+  <div class="card w-full max-w-md p-8 text-center">
+    <span class="badge-info">404 Not Found</span>
+    <h1 class="mt-3 text-xl font-bold text-psu-navy">Page Not Found</h1>
+    <p class="mt-2 text-sm text-psu-muted">
+      The page you requested does not exist or may have been moved.
+    </p>
+    <div class="mt-6 flex justify-center gap-3">
+      {% if current_user.is_authenticated %}
+        {% if current_user.is_admin %}
+          <a href="{{ url_for('admin.dashboard') }}" class="btn-primary">Admin Dashboard</a>
+        {% else %}
+          <a href="{{ url_for('student.dashboard') }}" class="btn-primary">Student Dashboard</a>
+        {% endif %}
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn-primary">Sign In</a>
+      {% endif %}
+      <a href="{{ url_for('main.home') }}" class="btn-secondary">Home</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

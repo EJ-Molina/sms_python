@@ -1,0 +1,84 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}Academic Grade Report{% endblock %}
+{% block page_title %}Academic Grade Report{% endblock %}
+
+{% block main_content %}
+<div class="space-y-6">
+  <div class="no-print card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+    <form method="get" action="{{ url_for('admin.report_grades') }}" class="flex flex-wrap items-center gap-3">
+      <select name="student_oid" class="form-select w-full sm:w-auto sm:min-w-52" aria-label="Filter by student">
+        <option value="">All Students</option>
+        {% for s in students %}
+          <option value="{{ s._id }}" {% if selected_student == (s._id|string) %}selected{% endif %}>
+            {{ s.student_id }} &mdash; {{ s.last_name }}, {{ s.first_name }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <select name="subject_id" class="form-select w-full sm:w-auto sm:min-w-48" aria-label="Filter by subject">
+        <option value="">All Subjects</option>
+        {% for sub in subjects %}
+          <option value="{{ sub._id }}" {% if selected_subject == (sub._id|string) %}selected{% endif %}>
+            {{ sub.subject_code }} &mdash; {{ sub.subject_name }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <button type="submit" class="btn-primary btn-sm">Apply</button>
+    </form>
+
+    <div class="flex gap-2">
+      <a href="{{ url_for('admin.reports') }}" class="btn-secondary btn-sm">Back</a>
+      <button type="button" onclick="window.print()" class="btn-primary btn-sm">Print Report</button>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="card-header">
+      <div class="flex items-center gap-3">
+        <img src="{{ url_for('static', filename='images/psu-logo.png') }}" alt="PSU Seal" class="h-10 w-10 object-contain" />
+        <div>
+          <h2 class="text-base font-bold text-psu-navy">Pangasinan State University &mdash; Academic Grade Report</h2>
+          <p class="text-xs text-psu-muted">
+            Generated {{ generated_at.strftime("%b %d, %Y %H:%M UTC") }} &middot; Total Grade Entries: {{ rows|length }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    {% if rows %}
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Student Name</th>
+              <th>Course</th>
+              <th>Subject</th>
+              <th>Units</th>
+              <th>Grade</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td class="whitespace-nowrap font-semibold text-psu-navy">{{ row.student_id }}</td>
+                <td>{{ row.student_name }}</td>
+                <td>{{ row.course }}</td>
+                <td>{{ row.subject_code }} &mdash; {{ row.subject_name }}</td>
+                <td>{{ row.units }}</td>
+                <td class="font-semibold text-psu-navy">{{ row.grade }}</td>
+                <td>{{ row.remarks }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-8 text-center text-sm text-psu-muted">No grade records match the selected filters.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "layouts/student.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+{% block page_title %}Student Dashboard{% endblock %}
+
+{% block main_content %}
+<div class="space-y-6">
+  {% if not student %}
+    <section class="card p-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="max-w-2xl">
+          <span class="badge-accent">Profile Setup Required</span>
+          <h2 class="mt-2.5 text-lg font-bold text-psu-navy">Complete Your Student Information</h2>
+          <p class="mt-1 text-sm text-psu-muted">
+            Submit your personal and academic details to generate your official PSU Student ID
+            and unlock subject enrollment requests.
+          </p>
+        </div>
+        <a href="{{ url_for('student.setup_profile') }}" class="btn-primary">
+          Complete Student Profile
+        </a>
+      </div>
+    </section>
+  {% else %}
+    <section class="card p-6">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <span class="badge-info">{{ student.student_id }}</span>
+          <h2 class="mt-2.5 text-xl font-bold text-psu-navy">
+            {{ student.first_name }} {{ student.last_name }}
+          </h2>
+          <p class="mt-1 text-sm text-psu-muted">
+            {{ student.course }} &middot; {{ student.year_level }} &middot; {{ user.email }}
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="{{ url_for('student.subjects') }}" class="btn-primary btn-sm">Browse Subjects</a>
+          <a href="{{ url_for('student.profile') }}" class="btn-secondary btn-sm">View Profile</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="card p-5">
+        <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Enrollment Status</p>
+        <p class="mt-2 text-lg font-bold text-psu-navy">{{ student.enrollment_status }}</p>
+      </div>
+      <div class="card p-5">
+        <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Pending Requests</p>
+        <p class="mt-2 text-2xl font-bold text-psu-navy">{{ stats.pending }}</p>
+      </div>
+      <div class="card p-5">
+        <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Approved Subjects</p>
+        <p class="mt-2 text-2xl font-bold text-psu-navy">{{ stats.approved }}</p>
+      </div>
+      <div class="card p-5">
+        <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Recorded Grades</p>
+        <p class="mt-2 text-2xl font-bold text-psu-navy">{{ stats.graded }}</p>
+      </div>
+    </section>
+
+    <section class="table-card">
+      <div class="card-header">
+        <div>
+          <h3 class="text-base font-semibold text-psu-navy">Recent Enrollment Activity</h3>
+          <p class="text-xs text-psu-muted">Your latest subject enrollment requests and statuses.</p>
+        </div>
+        <a href="{{ url_for('student.enrollments') }}" class="text-sm font-medium text-psu-blue hover:underline">
+          View all enrollments
+        </a>
+      </div>
+
+      {% if recent_enrollments %}
+        <div class="overflow-x-auto">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Subject</th>
+                <th>Units</th>
+                <th>Status</th>
+                <th>Requested</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in recent_enrollments %}
+                <tr>
+                  <td class="font-medium text-psu-navy">{{ row.subject_code }}</td>
+                  <td>{{ row.subject_name }}</td>
+                  <td>{{ row.units }}</td>
+                  <td>
+                    {% if row.enrollment_status == "Approved" %}
+                      <span class="badge-success">Approved</span>
+                    {% elif row.enrollment_status == "Rejected" %}
+                      <span class="badge-danger">Rejected</span>
+                    {% else %}
+                      <span class="badge-warning">Pending</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-xs text-psu-muted">
+                    {{ row.enrollment_date.strftime("%b %d, %Y") if row.enrollment_date else "-" }}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="p-8 text-center">
+          <p class="text-sm text-psu-muted">You have not submitted any enrollment requests yet.</p>
+          <a href="{{ url_for('student.subjects') }}" class="btn-primary btn-sm mt-4">
+            Browse Available Subjects
+          </a>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

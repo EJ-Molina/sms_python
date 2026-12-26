@@ -1,0 +1,109 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}Student Records{% endblock %}
+{% block page_title %}Student Records{% endblock %}
+
+{% block main_content %}
+<div class="space-y-6">
+  <div class="card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+    <form method="get" action="{{ url_for('admin.students') }}" class="flex flex-1 flex-wrap items-center gap-3">
+      <label for="q" class="sr-only">Search by name or student ID</label>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        value="{{ search_query }}"
+        class="form-input w-full sm:max-w-xs"
+        placeholder="Search name or student ID..."
+      />
+
+      <label for="course" class="sr-only">Filter by course</label>
+      <select id="course" name="course" class="form-select w-full sm:w-auto sm:min-w-36">
+        <option value="">All Courses</option>
+        {% for course in courses %}
+          <option value="{{ course }}" {% if selected_course == course %}selected{% endif %}>{{ course }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="year_level" class="sr-only">Filter by year level</label>
+      <select id="year_level" name="year_level" class="form-select w-full sm:w-auto sm:min-w-36">
+        <option value="">All Year Levels</option>
+        {% for level in year_levels %}
+          <option value="{{ level }}" {% if selected_year == level %}selected{% endif %}>{{ level }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit" class="btn-primary btn-sm">Filter</button>
+      {% if search_query or selected_course or selected_year %}
+        <a href="{{ url_for('admin.students') }}" class="btn-secondary btn-sm">Reset</a>
+      {% endif %}
+    </form>
+
+    <a href="{{ url_for('admin.add_student') }}" class="btn-primary btn-sm">Add Student</a>
+  </div>
+
+  {% if students %}
+    <div class="table-card">
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Full Name</th>
+              <th>Course</th>
+              <th>Year Level</th>
+              <th>Status</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for student in students %}
+              <tr>
+                <td class="whitespace-nowrap font-semibold text-psu-navy">{{ student.student_id }}</td>
+                <td class="font-medium text-psu-navy">
+                  {{ student.last_name }}, {{ student.first_name }}{% if student.middle_name %} {{ student.middle_name }}{% endif %}
+                </td>
+                <td>{{ student.course }}</td>
+                <td>{{ student.year_level }}</td>
+                <td>
+                  {% if student.enrollment_status == "Active" %}
+                    <span class="badge-success">Active</span>
+                  {% else %}
+                    <span class="badge-neutral">{{ student.enrollment_status }}</span>
+                  {% endif %}
+                </td>
+                <td class="whitespace-nowrap text-right">
+                  <div class="inline-flex items-center gap-2">
+                    <a href="{{ url_for('admin.student_detail', student_oid=student._id) }}" class="btn-secondary btn-sm">View</a>
+                    <a href="{{ url_for('admin.edit_student', student_oid=student._id) }}" class="btn-secondary btn-sm">Edit</a>
+                    <form
+                      method="post"
+                      action="{{ url_for('admin.delete_student', student_oid=student._id) }}"
+                      onsubmit="return confirm('Delete {{ student.student_id }} and all of their enrollments, grades, and login account?');"
+                      class="inline"
+                    >
+                      <button type="submit" class="btn-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2 class="text-base font-semibold text-psu-navy">No Student Records Found</h2>
+      <p class="mt-1 text-sm text-psu-muted">
+        {% if search_query or selected_course or selected_year %}
+          No student records matched your current search or filter criteria.
+        {% else %}
+          No student records have been added yet.
+        {% endif %}
+      </p>
+      <a href="{{ url_for('admin.add_student') }}" class="btn-primary btn-sm mt-4">Add First Student</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

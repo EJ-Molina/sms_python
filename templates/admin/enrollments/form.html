@@ -1,0 +1,63 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}Add Enrollment{% endblock %}
+{% block page_title %}Add Enrollment Manually{% endblock %}
+
+{% block main_content %}
+<div class="mx-auto max-w-xl">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="text-base font-semibold text-psu-navy">Manual Enrollment Entry</h2>
+        <p class="mt-0.5 text-xs text-psu-muted">Assign a subject directly to a student record.</p>
+      </div>
+    </div>
+
+    <form method="post" action="{{ url_for('admin.add_enrollment') }}" class="space-y-5 p-6" novalidate>
+      <div>
+        <label for="student_oid" class="form-label">Student</label>
+        <select id="student_oid" name="student_oid" required class="form-select {% if errors.get('student_oid') %}border-rose-500{% endif %}">
+          <option value="">Select a student</option>
+          {% for s in students %}
+            <option value="{{ s._id }}" {% if form_data.student_oid == (s._id|string) %}selected{% endif %}>
+              {{ s.student_id }} &mdash; {{ s.last_name }}, {{ s.first_name }} ({{ s.course }})
+            </option>
+          {% endfor %}
+        </select>
+        {% if errors.get("student_oid") %}
+          <p class="form-error">{{ errors["student_oid"] }}</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label for="subject_id" class="form-label">Subject</label>
+        <select id="subject_id" name="subject_id" required class="form-select {% if errors.get('subject_id') %}border-rose-500{% endif %}">
+          <option value="">Select a subject</option>
+          {% for sub in subjects %}
+            <option value="{{ sub._id }}" {% if form_data.subject_id == (sub._id|string) %}selected{% endif %}>
+              {{ sub.subject_code }} &mdash; {{ sub.subject_name }} ({{ sub.units }} units){% if not sub.is_available %} [Closed]{% endif %}
+            </option>
+          {% endfor %}
+        </select>
+        {% if errors.get("subject_id") %}
+          <p class="form-error">{{ errors["subject_id"] }}</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label for="enrollment_status" class="form-label">Initial Status</label>
+        <select id="enrollment_status" name="enrollment_status" required class="form-select">
+          {% for st in status_options %}
+            <option value="{{ st }}" {% if form_data.enrollment_status == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 border-t border-psu-border pt-4">
+        <a href="{{ url_for('admin.enrollments') }}" class="btn-secondary">Cancel</a>
+        <button type="submit" class="btn-primary">Save Enrollment</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

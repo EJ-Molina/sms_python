@@ -1,0 +1,93 @@
+{% extends "layouts/student.html" %}
+
+{% block title %}Available Subjects{% endblock %}
+{% block page_title %}Available Subjects{% endblock %}
+
+{% block main_content %}
+<div class="space-y-6">
+  {% if not student %}
+    <div class="card flex flex-wrap items-center justify-between gap-4 p-5">
+      <p class="text-sm text-psu-navy">
+        Complete your student profile before submitting enrollment requests.
+      </p>
+      <a href="{{ url_for('student.setup_profile') }}" class="btn-primary btn-sm">
+        Complete Profile
+      </a>
+    </div>
+  {% endif %}
+
+  <div class="card p-4 sm:p-5">
+    <form method="get" action="{{ url_for('student.subjects') }}" class="flex flex-wrap items-center gap-3">
+      <label for="q" class="sr-only">Search subjects</label>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        value="{{ search_query }}"
+        class="form-input max-w-sm"
+        placeholder="Search by subject code or name..."
+      />
+      <button type="submit" class="btn-primary btn-sm">Search</button>
+      {% if search_query %}
+        <a href="{{ url_for('student.subjects') }}" class="btn-secondary btn-sm">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  {% if subjects %}
+    <div class="table-card">
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Subject Name</th>
+              <th>Description</th>
+              <th>Units</th>
+              <th class="text-right">Action / Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for subject in subjects %}
+              {% set existing = enrollment_by_subject.get(subject._id) %}
+              <tr>
+                <td class="whitespace-nowrap font-semibold text-psu-navy">{{ subject.subject_code }}</td>
+                <td class="font-medium text-psu-navy">{{ subject.subject_name }}</td>
+                <td class="max-w-md text-xs text-psu-muted">{{ subject.description or "-" }}</td>
+                <td>{{ subject.units }}</td>
+                <td class="whitespace-nowrap text-right">
+                  {% if not student %}
+                    <a href="{{ url_for('student.setup_profile') }}" class="btn-secondary btn-sm">Setup Profile First</a>
+                  {% elif existing and existing.enrollment_status == "Approved" %}
+                    <span class="badge-success">Approved</span>
+                  {% elif existing and existing.enrollment_status == "Pending" %}
+                    <span class="badge-warning">Pending</span>
+                  {% else %}
+                    <form method="post" action="{{ url_for('student.request_enrollment', subject_id=subject._id) }}" class="inline">
+                      <input type="hidden" name="next" value="subjects" />
+                      <button type="submit" class="btn-primary btn-sm">
+                        {{ "Re-request" if existing and existing.enrollment_status == "Rejected" else "Request Enrollment" }}
+                      </button>
+                    </form>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2 class="text-base font-semibold text-psu-navy">No Available Subjects Found</h2>
+      <p class="mt-1 text-sm text-psu-muted">
+        {% if search_query %}
+          No open subjects matched "{{ search_query }}".
+        {% else %}
+          There are currently no subjects opened for enrollment by the administrator.
+        {% endif %}
+      </p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

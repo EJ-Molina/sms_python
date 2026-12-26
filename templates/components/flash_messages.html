@@ -1,0 +1,28 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="no-print mb-4 space-y-2" aria-live="polite">
+      {% for category, message in messages %}
+        {% if category == "success" %}
+          {% set alert_classes = "border-emerald-200 bg-emerald-50 text-emerald-800" %}
+        {% elif category in ["danger", "error"] %}
+          {% set alert_classes = "border-rose-200 bg-rose-50 text-rose-800" %}
+        {% elif category == "warning" %}
+          {% set alert_classes = "border-amber-200 bg-amber-50 text-amber-900" %}
+        {% else %}
+          {% set alert_classes = "border-psu-blue/20 bg-psu-light text-psu-navy" %}
+        {% endif %}
+        <div role="alert" class="flex items-start justify-between gap-3 rounded-md border px-4 py-3 text-sm {{ alert_classes }}">
+          <span>{{ message }}</span>
+          <button
+            type="button"
+            data-dismiss-alert
+            aria-label="Dismiss notification"
+            class="shrink-0 cursor-pointer rounded p-0.5 opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-current"
+          >
+            &times;
+          </button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}

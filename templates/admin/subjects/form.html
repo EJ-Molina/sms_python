@@ -1,0 +1,106 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}{{ 'Add Subject' if mode == 'add' else 'Edit Subject' }}{% endblock %}
+{% block page_title %}{{ 'Add Subject' if mode == 'add' else 'Edit Subject' }}{% endblock %}
+
+{% block main_content %}
+<div class="mx-auto max-w-xl">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="text-base font-semibold text-psu-navy">
+          {{ 'Create New Subject Offering' if mode == 'add' else 'Edit Subject ' ~ subject.subject_code }}
+        </h2>
+        <p class="mt-0.5 text-xs text-psu-muted">Configure subject code, units, and availability for enrollment.</p>
+      </div>
+    </div>
+
+    <form
+      method="post"
+      action="{{ url_for('admin.add_subject') if mode == 'add' else url_for('admin.edit_subject', subject_id=subject._id) }}"
+      class="space-y-5 p-6"
+      novalidate
+    >
+      {% if errors %}
+        <div role="alert" tabindex="-1" class="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          Please correct the highlighted fields below.
+        </div>
+      {% endif %}
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label for="subject_code" class="form-label">Subject Code</label>
+          <input
+            id="subject_code"
+            name="subject_code"
+            type="text"
+            value="{{ form_data.subject_code }}"
+            required
+            class="form-input {% if errors.get('subject_code') %}border-rose-500{% endif %}"
+            placeholder="IT101"
+          />
+          {% if errors.get("subject_code") %}
+            <p class="form-error">{{ errors["subject_code"] }}</p>
+          {% endif %}
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="subject_name" class="form-label">Subject Name</label>
+          <input
+            id="subject_name"
+            name="subject_name"
+            type="text"
+            value="{{ form_data.subject_name }}"
+            required
+            class="form-input {% if errors.get('subject_name') %}border-rose-500{% endif %}"
+            placeholder="Introduction to Computing"
+          />
+          {% if errors.get("subject_name") %}
+            <p class="form-error">{{ errors["subject_name"] }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div>
+        <label for="units" class="form-label">Units</label>
+        <input
+          id="units"
+          name="units"
+          type="number"
+          min="1"
+          max="12"
+          value="{{ form_data.units }}"
+          required
+          class="form-input max-w-32 {% if errors.get('units') %}border-rose-500{% endif %}"
+        />
+        {% if errors.get("units") %}
+          <p class="form-error">{{ errors["units"] }}</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label for="description" class="form-label">Description <span class="font-normal text-psu-muted">(Optional)</span></label>
+        <textarea id="description" name="description" rows="3" class="form-input" placeholder="Course overview or schedule notes">{{ form_data.description }}</textarea>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <input
+          id="is_available"
+          name="is_available"
+          type="checkbox"
+          {% if form_data.is_available %}checked{% endif %}
+          class="h-4 w-4 rounded border-psu-border text-psu-blue focus:ring-psu-blue"
+        />
+        <label for="is_available" class="text-sm font-medium text-psu-navy">
+          Available for student enrollment requests
+        </label>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 border-t border-psu-border pt-4">
+        <a href="{{ url_for('admin.subjects') }}" class="btn-secondary">Cancel</a>
+        <button type="submit" class="btn-primary">{{ 'Create Subject' if mode == 'add' else 'Save Changes' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

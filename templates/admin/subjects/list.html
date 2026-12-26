@@ -1,0 +1,99 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}Subjects{% endblock %}
+{% block page_title %}Subject Management{% endblock %}
+
+{% block main_content %}
+<div class="space-y-6">
+  <div class="card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+    <form method="get" action="{{ url_for('admin.subjects') }}" class="flex flex-1 flex-wrap items-center gap-3">
+      <label for="q" class="sr-only">Search subjects</label>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        value="{{ search_query }}"
+        class="form-input w-full sm:max-w-xs"
+        placeholder="Search subject code or name..."
+      />
+
+      <label for="available" class="sr-only">Availability</label>
+      <select id="available" name="available" class="form-select w-full sm:w-auto sm:min-w-40">
+        <option value="all" {% if availability == "all" %}selected{% endif %}>All Subjects</option>
+        <option value="yes" {% if availability == "yes" %}selected{% endif %}>Available Only</option>
+        <option value="no" {% if availability == "no" %}selected{% endif %}>Unavailable Only</option>
+      </select>
+
+      <button type="submit" class="btn-primary btn-sm">Filter</button>
+      {% if search_query or availability != "all" %}
+        <a href="{{ url_for('admin.subjects') }}" class="btn-secondary btn-sm">Reset</a>
+      {% endif %}
+    </form>
+
+    <a href="{{ url_for('admin.add_subject') }}" class="btn-primary btn-sm">Add Subject</a>
+  </div>
+
+  {% if subjects %}
+    <div class="table-card">
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Subject Name</th>
+              <th>Units</th>
+              <th>Enrollment Status</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for subject in subjects %}
+              <tr>
+                <td class="whitespace-nowrap font-semibold text-psu-navy">{{ subject.subject_code }}</td>
+                <td>
+                  <p class="font-medium text-psu-navy">{{ subject.subject_name }}</p>
+                  {% if subject.description %}
+                    <p class="text-xs text-psu-muted">{{ subject.description }}</p>
+                  {% endif %}
+                </td>
+                <td>{{ subject.units }}</td>
+                <td>
+                  {% if subject.is_available %}
+                    <span class="badge-success">Available</span>
+                  {% else %}
+                    <span class="badge-neutral">Unavailable</span>
+                  {% endif %}
+                </td>
+                <td class="whitespace-nowrap text-right">
+                  <div class="inline-flex items-center gap-2">
+                    <form method="post" action="{{ url_for('admin.toggle_subject_availability', subject_id=subject._id) }}" class="inline">
+                      <button type="submit" class="btn-secondary btn-sm">
+                        {{ "Close" if subject.is_available else "Open" }}
+                      </button>
+                    </form>
+                    <a href="{{ url_for('admin.edit_subject', subject_id=subject._id) }}" class="btn-secondary btn-sm">Edit</a>
+                    <form
+                      method="post"
+                      action="{{ url_for('admin.delete_subject', subject_id=subject._id) }}"
+                      onsubmit="return confirm('Delete subject {{ subject.subject_code }}?');"
+                      class="inline"
+                    >
+                      <button type="submit" class="btn-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2 class="text-base font-semibold text-psu-navy">No Subjects Found</h2>
+      <p class="mt-1 text-sm text-psu-muted">Add subjects so students can browse and request enrollment.</p>
+      <a href="{{ url_for('admin.add_subject') }}" class="btn-primary btn-sm mt-4">Add First Subject</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}{{ student.student_id }} | Student Details{% endblock %}
+{% block page_title %}Student Details{% endblock %}
+
+{% block main_content %}
+<div class="space-y-6">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <span class="badge-info">{{ student.student_id }}</span>
+        <h2 class="mt-2 text-lg font-bold text-psu-navy">
+          {{ student.first_name }}{% if student.middle_name %} {{ student.middle_name }}{% endif %} {{ student.last_name }}
+        </h2>
+        <p class="text-xs text-psu-muted">
+          {{ student.course }} &middot; {{ student.year_level }}
+          {% if account %}&middot; {{ account.email }}{% endif %}
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="{{ url_for('admin.edit_student', student_oid=student._id) }}" class="btn-primary btn-sm">Edit Record</a>
+        <a href="{{ url_for('admin.students') }}" class="btn-secondary btn-sm">Back to List</a>
+      </div>
+    </div>
+
+    <div class="grid gap-6 p-6 sm:grid-cols-3">
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Enrollment Status</p>
+        <p class="mt-1">
+          {% if student.enrollment_status == "Active" %}
+            <span class="badge-success">Active</span>
+          {% else %}
+            <span class="badge-neutral">{{ student.enrollment_status }}</span>
+          {% endif %}
+        </p>
+      </div>
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Contact Number</p>
+        <p class="mt-1 text-sm text-psu-navy">{{ student.contact_number or "-" }}</p>
+      </div>
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Account Status</p>
+        <p class="mt-1">
+          {% if account and account.is_active %}
+            <span class="badge-success">Account Active</span>
+          {% elif account %}
+            <span class="badge-danger">Account Deactivated</span>
+          {% else %}
+            <span class="badge-neutral">No Account</span>
+          {% endif %}
+        </p>
+      </div>
+      <div class="sm:col-span-3">
+        <p class="text-xs font-medium uppercase tracking-wider text-psu-muted">Home Address</p>
+        <p class="mt-1 text-sm text-psu-navy">{{ student.address or "-" }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="card-header">
+      <div>
+        <h3 class="text-base font-semibold text-psu-navy">Enrollments &amp; Grades</h3>
+        <p class="text-xs text-psu-muted">Manage enrollment approvals and academic grades for this student.</p>
+      </div>
+      <a href="{{ url_for('admin.add_enrollment') }}" class="btn-secondary btn-sm">Add Enrollment</a>
+    </div>
+
+    {% if enrollments %}
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Subject</th>
+              <th>Units</th>
+              <th>Status</th>
+              <th>Grade</th>
+              <th>Remarks</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in enrollments %}
+              <tr>
+                <td class="whitespace-nowrap font-semibold text-psu-navy">{{ row.subject_code }}</td>
+                <td>{{ row.subject_name }}</td>
+                <td>{{ row.units }}</td>
+                <td>
+                  {% if row.enrollment_status == "Approved" %}
+                    <span class="badge-success">Approved</span>
+                  {% elif row.enrollment_status == "Rejected" %}
+                    <span class="badge-danger">Rejected</span>
+                  {% else %}
+                    <span class="badge-warning">Pending</span>
+                  {% endif %}
+                </td>
+                <td class="font-semibold text-psu-navy">{{ row.grade if row.grade is not none else "-" }}</td>
+                <td>{{ row.remarks or "-" }}</td>
+                <td class="whitespace-nowrap text-right">
+                  <div class="inline-flex items-center gap-2">
+                    {% if row.enrollment_status == "Pending" %}
+                      <form method="post" action="{{ url_for('admin.update_enrollment_status', enrollment_id=row.id) }}" class="inline">
+                        <input type="hidden" name="enrollment_status" value="Approved" />
+                        <input type="hidden" name="next" value="student_detail" />
+                        <button type="submit" class="btn-primary btn-sm">Approve</button>
+                      </form>
+                      <form method="post" action="{{ url_for('admin.update_enrollment_status', enrollment_id=row.id) }}" class="inline">
+                        <input type="hidden" name="enrollment_status" value="Rejected" />
+                        <input type="hidden" name="next" value="student_detail" />
+                        <button type="submit" class="btn-secondary btn-sm">Reject</button>
+                      </form>
+                    {% elif row.enrollment_status == "Approved" %}
+                      <a href="{{ url_for('admin.manage_grade', enrollment_id=row.id, next='student_detail') }}" class="btn-primary btn-sm">
+                        {{ "Edit Grade" if row.grade is not none else "Assign Grade" }}
+                      </a>
+                    {% endif %}
+                    <form
+                      method="post"
+                      action="{{ url_for('admin.delete_enrollment', enrollment_id=row.id) }}"
+                      onsubmit="return confirm('Remove this enrollment record and any associated grade?');"
+                      class="inline"
+                    >
+                      <input type="hidden" name="next" value="student_detail" />
+                      <button type="submit" class="btn-danger btn-sm">Remove</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-8 text-center">
+        <p class="text-sm text-psu-muted">This student has no enrollment records yet.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

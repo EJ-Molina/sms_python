@@ -1,0 +1,119 @@
+{% extends "layouts/admin.html" %}
+
+{% block title %}Enrollments{% endblock %}
+{% block page_title %}Enrollment Management{% endblock %}
+
+{% block main_content %}
+<div class="space-y-6">
+  <div class="card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+    <form method="get" action="{{ url_for('admin.enrollments') }}" class="flex flex-1 flex-wrap items-center gap-3">
+      <label for="q" class="sr-only">Search enrollments</label>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        value="{{ search_query }}"
+        class="form-input w-full sm:max-w-xs"
+        placeholder="Search student ID, name, or subject..."
+      />
+
+      <label for="status" class="sr-only">Filter by status</label>
+      <select id="status" name="status" class="form-select w-full sm:w-auto sm:min-w-36">
+        {% for st in status_filters %}
+          <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit" class="btn-primary btn-sm">Filter</button>
+      {% if search_query or selected_status != "All" %}
+        <a href="{{ url_for('admin.enrollments') }}" class="btn-secondary btn-sm">Reset</a>
+      {% endif %}
+    </form>
+
+    <a href="{{ url_for('admin.add_enrollment') }}" class="btn-primary btn-sm">Add Enrollment</a>
+  </div>
+
+  {% if records %}
+    <div class="table-card">
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Student Name</th>
+              <th>Subject</th>
+              <th>Units</th>
+              <th>Status</th>
+              <th>Requested</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in records %}
+              <tr>
+                <td class="whitespace-nowrap font-semibold text-psu-navy">{{ row.student_id }}</td>
+                <td>
+                  {% if row.student_oid %}
+                    <a href="{{ url_for('admin.student_detail', student_oid=row.student_oid) }}" class="font-medium text-psu-blue hover:underline">
+                      {{ row.student_name }}
+                    </a>
+                  {% else %}
+                    {{ row.student_name }}
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="font-medium text-psu-navy">{{ row.subject_code }}</span>
+                  <span class="text-xs text-psu-muted">&mdash; {{ row.subject_name }}</span>
+                </td>
+                <td>{{ row.units }}</td>
+                <td>
+                  {% if row.enrollment_status == "Approved" %}
+                    <span class="badge-success">Approved</span>
+                  {% elif row.enrollment_status == "Rejected" %}
+                    <span class="badge-danger">Rejected</span>
+                  {% else %}
+                    <span class="badge-warning">Pending</span>
+                  {% endif %}
+                </td>
+                <td class="text-xs text-psu-muted">
+                  {{ row.enrollment_date.strftime("%b %d, %Y") if row.enrollment_date else "-" }}
+                </td>
+                <td class="whitespace-nowrap text-right">
+                  <div class="inline-flex items-center gap-2">
+                    {% if row.enrollment_status != "Approved" %}
+                      <form method="post" action="{{ url_for('admin.update_enrollment_status', enrollment_id=row.id) }}" class="inline">
+                        <input type="hidden" name="enrollment_status" value="Approved" />
+                        <button type="submit" class="btn-primary btn-sm">Approve</button>
+                      </form>
+                    {% endif %}
+                    {% if row.enrollment_status != "Rejected" %}
+                      <form method="post" action="{{ url_for('admin.update_enrollment_status', enrollment_id=row.id) }}" class="inline">
+                        <input type="hidden" name="enrollment_status" value="Rejected" />
+                        <button type="submit" class="btn-secondary btn-sm">Reject</button>
+                      </form>
+                    {% endif %}
+                    <form
+                      method="post"
+                      action="{{ url_for('admin.delete_enrollment', enrollment_id=row.id) }}"
+                      onsubmit="return confirm('Remove this enrollment record and any linked grade?');"
+                      class="inline"
+                    >
+                      <button type="submit" class="btn-danger btn-sm">Remove</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2 class="text-base font-semibold text-psu-navy">No Enrollment Records Found</h2>
+      <p class="mt-1 text-sm text-psu-muted">Student requests and manual enrollments will appear here.</p>
+      <a href="{{ url_for('admin.add_enrollment') }}" class="btn-primary btn-sm mt-4">Add Enrollment Manually</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
