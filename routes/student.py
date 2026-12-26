@@ -1,11 +1,18 @@
 import re
 from bson import ObjectId
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
+from gridfs import GridFS
 from pymongo.errors import DuplicateKeyError
 from werkzeug.security import check_password_hash, generate_password_hash
 from decorators import student_required
 from extensions import mongo
+from utils.student_documents import (
+    build_document_response,
+    find_student_document,
+    load_student_document,
+    validate_document_upload,
+)
 from utils.db_init import (
     build_enrollment_doc,
     build_student_doc,
@@ -246,6 +253,89 @@ def account_settings():
             return redirect(url_for("student.account_settings"))
 
     return render_template("student/account_settings.html", user=current_user, errors=errors)
+
+
+@student_bp.route("/documents", methods=["GET", "POST"])
+@login_required
+@student_required
+def documents():
+    """Allow students to upload and manage their own supporting documents."""
+    student = _get_current_student_profile()
+    if not student:
+        flash("Complete your student profile before managing documents.", "warning")
+        return redirect(url_for("student.setup_profile"))
+
+    if request.method == "POST":
+        upload = request.files.get("document")
+        validated, error = validate_document_upload(upload)
+        if error:
+            flash(error, "danger")
+            return redirect(url_for("student.documents"))
+
+        filename, content_type, content = validated
+        GridFS(mongo.db).put(
+            content,
+            filename=filename,
+            content_type=content_type,
+            metadata={
+                "student_id": student["_id"],
+                "uploaded_by": current_user.object_id,
+            },
+        )
+        flash("Document uploaded successfully.", "success")
+        return redirect(url_for("student.documents"))
+
+    documents = list(
+        mongo.db["fs.files"].find({"metadata.student_id": student["_id"]}).sort("uploadDate", -1)
+    )
+    return render_template("student/documents.html", student=student, documents=documents)
+
+
+@student_bp.route("/documents/<document_id>/download")
+@login_required
+@student_required
+def download_document(document_id):
+    """Download a document only when it belongs to the logged-in student."""
+    student = _get_current_student_profile()
+    document = load_student_document(
+        mongo.db, document_id, student["_id"] if student else None
+    )
+    if not document:
+        abort(404)
+
+    return build_document_response(document, as_attachment=True)
+
+
+@student_bp.route("/documents/<document_id>/view")
+@login_required
+@student_required
+def view_document(document_id):
+    """Preview a document only when it belongs to the logged-in student."""
+    student = _get_current_student_profile()
+    document = load_student_document(
+        mongo.db, document_id, student["_id"] if student else None
+    )
+    if not document:
+        abort(404)
+
+    return build_document_response(document, as_attachment=False)
+
+
+@student_bp.route("/documents/<document_id>/delete", methods=["POST"])
+@login_required
+@student_required
+def delete_document(document_id):
+    """Delete a document only when it belongs to the logged-in student."""
+    student = _get_current_student_profile()
+    document = find_student_document(
+        mongo.db, document_id, student["_id"] if student else None
+    )
+    if not document:
+        abort(404)
+
+    GridFS(mongo.db).delete(ObjectId(document_id))
+    flash("Document deleted.", "success")
+    return redirect(url_for("student.documents"))
 
 
 @student_bp.route("/subjects")
